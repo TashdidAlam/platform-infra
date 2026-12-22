@@ -72,7 +72,8 @@ resource "aws_ecs_task_definition" "this" {
       { name = "APP_ENV", value = var.environment },
       { name = "AWS_REGION", value = var.region },
       { name = "CHAOS_ENABLED", value = tostring(var.chaos_enabled) },
-      { name = "ORDERS_TABLE", value = var.table.name },
+      { name = "ORDERS_TABLE", value = var.orders_table.name },
+      { name = "PRODUCTS_TABLE", value = var.products_table.name },
     ]
     logConfiguration = {
       logDriver = "awslogs"

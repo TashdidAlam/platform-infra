@@ -34,11 +34,23 @@ resource "aws_ecs_cluster" "this" {
   name = var.project
 }
 
-module "table" {
+module "orders_table" {
   source   = "../modules/dynamodb"
   for_each = var.environments
 
   name = "${var.app_name}-${each.key}"
+  index = {
+    name          = "by_date"
+    partition_key = "kind"
+    sort_key      = "created_at"
+  }
+}
+
+module "products_table" {
+  source   = "../modules/dynamodb"
+  for_each = var.environments
+
+  name = "${var.app_name}-${each.key}-products"
 }
 
 module "service" {
@@ -56,7 +68,8 @@ module "service" {
   target_group_arn         = module.alb.target_group_arns[each.key]
   app_port                 = var.app_port
   ecr_repository           = local.ecr_repository
-  table                    = module.table[each.key]
+  orders_table             = module.orders_table[each.key]
+  products_table           = module.products_table[each.key]
   chaos_enabled            = each.value.chaos_enabled
   permissions_boundary_arn = local.boundary_arn
 }
