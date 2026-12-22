@@ -46,7 +46,14 @@ variable "ecr_repository" {
   })
 }
 
-variable "table" {
+variable "orders_table" {
+  type = object({
+    arn  = string
+    name = string
+  })
+}
+
+variable "products_table" {
   type = object({
     arn  = string
     name = string

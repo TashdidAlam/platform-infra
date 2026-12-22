@@ -35,9 +35,21 @@ data "aws_iam_policy_document" "execution" {
 
 data "aws_iam_policy_document" "task" {
   statement {
-    sid       = "UseOwnTable"
-    actions   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Scan"]
-    resources = [var.table.arn]
+    sid       = "UseOwnTables"
+    actions   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"]
+    resources = [var.orders_table.arn, var.products_table.arn]
+  }
+
+  statement {
+    sid       = "ListOrders"
+    actions   = ["dynamodb:Query"]
+    resources = ["${var.orders_table.arn}/index/*"]
+  }
+
+  statement {
+    sid       = "ListProducts"
+    actions   = ["dynamodb:Scan"]
+    resources = [var.products_table.arn]
   }
 }
 
