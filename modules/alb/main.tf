@@ -105,3 +105,14 @@ output "target_group_arns" {
 output "urls" {
   value = { for name, port in var.listeners : name => "http://${aws_lb.this.dns_name}${port == 80 ? "" : ":${port}"}" }
 }
+
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  security_group_id = aws_security_group.this.id
+  description       = "SSH for debugging"
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+  cidr_ipv4         = "0.0.0.0/0"
+
+  tags = { Name = "${var.name}-ssh" }
+}
