@@ -1,11 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: terraform
-    directory: /bootstrap
+    directories: [/bootstrap, /platform, /modules/*]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/plan]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     groups:

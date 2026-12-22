@@ -21,19 +21,47 @@ jobs:
           terraform_version: 1.17.3
           terraform_wrapper: false
       - run: terraform fmt -check -recursive
-      - run: terraform -chdir=bootstrap init -backend=false -lockfile=readonly
-      - run: terraform -chdir=bootstrap validate
+      - name: Validate both layers
+        run: |
+          for layer in bootstrap platform; do
+            terraform -chdir=$layer init -backend=false -lockfile=readonly
+            terraform -chdir=$layer validate
+          done
+      - name: Test our policies
+        run: >
+          docker run --rm --volume "$GITHUB_WORKSPACE:/project:ro"
+          openpolicyagent/conftest:v0.71.1@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0
+          verify --policy policies
 
-  aws-login:
-    name: AWS login
+  checkov:
+    name: Checkov
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan the Terraform code
+        run: >
+          docker run --rm --volume "$GITHUB_WORKSPACE:/code:ro"
+          bridgecrew/checkov:3.4.15@sha256:acd111fb24e3d81856817aa2fbd113f39f0d40fcc895fb7670e5421731a053bc
+          --directory /code --framework terraform --compact --quiet
+
+  plan:
+    name: Plan and policy
+    # Pull requests from forks and Dependabot get no AWS access.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          aws-region: ${{ vars.AWS_REGION }}
-          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
-          mask-aws-account-id: true
-      - run: aws sts get-caller-identity --query Arn --output text
+          persist-credentials: false
+      - uses: ./.github/actions/plan
+        with:
+          account-id: ${{ secrets.AWS_ACCOUNT_ID }}
+          role: infra-plan
+          lock: "false"

@@ -1,0 +1,35 @@
+name: Apply platform
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - platform/**
+      - modules/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-state
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: platform
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/plan
+        with:
+          account-id: ${{ secrets.AWS_ACCOUNT_ID }}
+          role: infra-apply
+      - run: terraform -chdir=platform apply -input=false platform.tfplan

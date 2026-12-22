@@ -9,6 +9,7 @@ data "aws_iam_policy_document" "platform_read" {
     sid = "ReadPlatform"
     actions = [
       "ec2:Describe*",
+      "ec2:GetSecurityGroupsForVpc",
       "ecs:Describe*",
       "ecs:List*",
       "elasticloadbalancing:Describe*",
