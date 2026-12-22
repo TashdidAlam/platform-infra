@@ -17,7 +17,7 @@ locals {
     ecs        = "arn:aws:ecs:${var.region}:${local.account_id}"
     dynamodb   = "arn:aws:dynamodb:${var.region}:${local.account_id}"
     logs       = "arn:aws:logs:${var.region}:${local.account_id}"
-    parameters = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/${var.project}"
+    parameters = "arn:aws:ssm:${var.region}:${local.account_id}:parameter/platform"
     task_roles = "arn:aws:iam::${local.account_id}:role/${var.project}/tasks"
   }
 

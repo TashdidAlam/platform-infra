@@ -13,7 +13,8 @@ resource "aws_ssm_parameter" "this" {
   #checkov:skip=CKV2_AWS_34:Names and public URLs are not secrets
   for_each = local.parameters
 
-  name  = "/${var.project}/${each.key}"
+  # AWS reserves parameter names that start with "aws", so the project name cannot be used.
+  name  = "/platform/${each.key}"
   type  = "String"
   value = each.value
 }
