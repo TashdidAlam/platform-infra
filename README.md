@@ -4,7 +4,9 @@ Terraform for the AWS side of the platform: GitHub OIDC login, IAM roles, ECR, a
 
 The application and its security pipeline live in [platform-app](https://github.com/TashdidAlam/platform-app).
 
-**Status:** in progress. The bootstrap layer is live. The platform layer can be applied and destroyed from GitHub Actions.
+**Status:** the bootstrap layer is live. The platform layer is applied and destroyed from GitHub Actions.
+
+Diagrams of the whole project are in [docs/architecture.drawio](docs/architecture.drawio). Open the file in [draw.io](https://app.diagrams.net).
 
 ## Layers
 
@@ -36,3 +38,7 @@ cd bootstrap
 terraform init -backend-config="bucket=<state-bucket>"
 terraform plan
 ```
+
+## Blocked on purpose
+
+[Pull request 5](https://github.com/TashdidAlam/platform-infra/pull/5) opens SSH to the internet. Checkov and our own policy both stop it.
