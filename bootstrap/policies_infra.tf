@@ -62,7 +62,7 @@ data "aws_iam_policy_document" "platform_read" {
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
-      values   = ["env:/*", "${local.platform_state_key}*"]
+      values   = ["${local.platform_state_key}*"]
     }
   }
 
