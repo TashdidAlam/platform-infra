@@ -9,6 +9,7 @@ data "aws_iam_policy_document" "platform_read" {
     sid = "ReadPlatform"
     actions = [
       "ec2:Describe*",
+      "ec2:GetSecurityGroupsForVpc",
       "ecs:Describe*",
       "ecs:List*",
       "elasticloadbalancing:Describe*",
@@ -61,7 +62,7 @@ data "aws_iam_policy_document" "platform_read" {
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
-      values   = ["${local.platform_state_key}*"]
+      values   = ["env:/*", "${local.platform_state_key}*"]
     }
   }
 
