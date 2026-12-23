@@ -6,7 +6,7 @@ The application and its security pipeline live in [platform-app](https://github.
 
 **Status:** the bootstrap layer is live. The platform layer is applied and destroyed from GitHub Actions.
 
-Diagrams of the whole project are in [docs/architecture.drawio](docs/architecture.drawio). Open the file in [draw.io](https://app.diagrams.net).
+Diagrams of the whole project are in [docs/architecture-icons.drawio](docs/architecture-icons.drawio) (icons) and [docs/architecture.drawio](docs/architecture.drawio) (text boxes, with more detail). Open the files in [draw.io](https://app.diagrams.net).
 
 ## Layers
 
